@@ -1,0 +1,37 @@
+{
+  "kind": "collectionType",
+  "collectionName": "tasks",
+  "info": {
+    "singularName": "task",
+    "pluralName": "tasks",
+    "displayName": "Card"
+  },
+  "options": {
+    "draftAndPublish": true
+  },
+  "pluginOptions": {},
+  "attributes": {
+    "taskName": {
+      "type": "string"
+    },
+    "statue": {
+      "type": "enumeration",
+      "enum": [
+        "À faire",
+        "En cours",
+        "Terminé"
+      ]
+    },
+    "date": {
+      "type": "datetime"
+    },
+    "description": {
+      "type": "text"
+    },
+    "column": {
+      "type": "relation",
+      "relation": "oneToOne",
+      "target": "api::column.column"
+    }
+  }
+}
