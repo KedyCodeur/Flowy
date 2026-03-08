@@ -3,9 +3,12 @@ import './MainContent.css'
 import './Columns/Columns.css'
 import BoardsBar from './BoardsBare'
 import Column from './Columns/Column'
-import Columns from "./Columns/Column";
-function MainContent({columnColor,background,navHeight,setSuccesMsg,setErreurMsg}){
 
+import { DndContext, closestCorners,PointerSensor,useSensor,useSensors,TouchSensor} from '@dnd-kit/core';
+import { arrayMove, SortableContext, horizontalListSortingStrategy } from '@dnd-kit/sortable';
+
+function MainContent({columnColor,background,navHeight,setSuccesMsg,setErreurMsg}){
+    
     const[updateBoards,setUpdateBoards]=useState(false)
     const [boards, setBoards] = useState([])
     const[isZeroColumn,setIsZeroColumn] = useState(true)
@@ -13,13 +16,25 @@ function MainContent({columnColor,background,navHeight,setSuccesMsg,setErreurMsg
     const[boardActive,setBoardActive] = useState(null)
     const[statusBoards,setStatusBoards]=useState("En Chargement...")
 
+    const[isOrderChanged,setIsOrderChanged]=useState()
     
     const [columns, setColumns] = useState([])
     const [updateColumns,setUpdateColumns]=useState(true)
 
     const [lenColumns,setLenColums]=useState(columns.length)
-  
 
+    const sensors = useSensors(
+        useSensor(PointerSensor, {
+            activationConstraint: { distance: 8 } 
+        }),
+        useSensor(TouchSensor, {
+            activationConstraint: {
+                delay: 250, 
+                tolerance: 5,
+            }
+        })
+    );
+  
     useEffect(() => {
             async function getUserBoards(jwt) {
                 try{
@@ -35,8 +50,9 @@ function MainContent({columnColor,background,navHeight,setSuccesMsg,setErreurMsg
 
                 if(demande.ok){
                      if (data && data.length > 0) {
-                        setBoards(data); 
-                        setBoardActive(data[0].id); 
+                        setBoards(data);
+                        setBoardActive(data[0].id)
+
                   
                     }else{
                         setStatusBoards("Créer Un Tableau")
@@ -65,8 +81,6 @@ function MainContent({columnColor,background,navHeight,setSuccesMsg,setErreurMsg
 
         }, [updateBoards]); 
 
-
-    useEffect(() => {
         async function keepOrderSafe(columns){
             const allColumns = columns.map((column,i) => {return({id : column.id,order : i + 1})})
 
@@ -92,6 +106,8 @@ function MainContent({columnColor,background,navHeight,setSuccesMsg,setErreurMsg
             }
         }
 
+    useEffect(() => {
+
 
         
         async function getColumnsCards(){
@@ -113,8 +129,9 @@ function MainContent({columnColor,background,navHeight,setSuccesMsg,setErreurMsg
                 const orderedColums=data.sort((a, b) => a.order - b.order);
                 setColumns(orderedColums)
                 setIsZeroColumn(false)
-                if(lenColumns != orderedColums.length){
+                if(lenColumns != orderedColums.length || isOrderChanged){
                     await keepOrderSafe(orderedColums)
+                    setLenColums(orderedColums.length)
                 }
                 } else {
                 setErreurMsg("Chargement échoué. Veuillez rafraîchir la page.");
@@ -171,6 +188,31 @@ function MainContent({columnColor,background,navHeight,setSuccesMsg,setErreurMsg
         }
     }
 
+    function orderExchange(e) {
+        const { active, over } = e;
+
+    
+        if (!over || active.id === over.id) return;
+
+        setColumns((items) => {
+          
+            const activeIndex = items.findIndex(item => item.id === active.id);
+            const overIndex = items.findIndex(item => item.id === over.id);
+            
+            
+            const columnsNew = arrayMove(items, activeIndex, overIndex);
+            
+            const ordersChanged = columnsNew.map((col, index) => ({
+                ...col,
+                order: index + 1 
+            }));
+
+            keepOrderSafe(ordersChanged); 
+            
+            return ordersChanged; 
+        });
+    }
+
     return(
         <>
         
@@ -178,11 +220,16 @@ function MainContent({columnColor,background,navHeight,setSuccesMsg,setErreurMsg
 
         <div className="orderchange" style={["purple","maroon","black","blue","cadetblue"].includes(columnColor) ? {color:"white"}:{color:"black"}}>
             <BoardsBar navHeight={navHeight} boards={boards} setBoards={setBoards} setBoardActive={setBoardActive} boardActive={boardActive} setUpdateBoards={setUpdateBoards} updateBoards={updateBoards} setSuccesMsg={setSuccesMsg} setErreurMsg={setErreurMsg}  statusBoards={statusBoards}/>
-            <ul className="ulColumns" style={{marginTop:`${navHeight + 50}px`}}>
-                {columns.length == 0 && <p className="placeholderColumn">Aucune colonne créée. Cliquez sur le bouton "+" pour commencer.</p>}
-                {columns.map((column,i) => { return(<li key={column.id}><Column columnColor={columnColor} navHeight={navHeight} setSuccesMsg={setSuccesMsg} setErreurMsg={setErreurMsg} title={columns[i].columnName} columnId={column.id} setUpdateColumns={setUpdateColumns} updateColumns={updateColumns}/></li>)})}
-                <li className="ColumnAdd" style={{backgroundColor:columnColor}} onClick={createColumn}>➕</li>
-            </ul>
+            <DndContext collisionDetection={closestCorners} onDragEnd={orderExchange} sensors={sensors}>
+                <ul className="ulColumns" style={{marginTop:`${navHeight + 50}px`}}>
+                    
+                    {columns.length == 0 && <p className="placeholderColumn">Aucune colonne créée. Cliquez sur le bouton "+" pour commencer.</p>}
+                    <SortableContext items={columns} strategy={horizontalListSortingStrategy}>
+                        {columns.map((column,i) => { return(<li key={column.id}><Column columnColor={columnColor}  setSuccesMsg={setSuccesMsg} setErreurMsg={setErreurMsg} title={columns[i].columnName} columnId={column.id} setUpdateColumns={setUpdateColumns} updateColumns={updateColumns}/></li>)})}
+                    </SortableContext>
+                    <li className="ColumnAdd" style={{backgroundColor:columnColor}} onClick={createColumn}>➕</li>
+                </ul>
+            </DndContext>    
         </div>
         </>
         

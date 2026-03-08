@@ -1,9 +1,19 @@
 import React, { useRef, useEffect , useState} from "react";
 import ValidationBox from '../ValidationBox'
 import './Columns.css'
-function Columns({columnColor,navHeight,setSuccesMsg,setErreurMsg,title,columnId,setUpdateColumns,updateColumns}){
+import { useSortable } from '@dnd-kit/sortable';
+import { CSS } from '@dnd-kit/utilities';
 
+
+function Columns({columnColor,setSuccesMsg,setErreurMsg,title,columnId,setUpdateColumns,updateColumns}){
     
+    const {attributes,listeners,setNodeRef,transform,transition, } = useSortable({ id:columnId});
+
+    const style = {
+            transform: CSS.Transform.toString(transform),
+            transition,
+        };
+
     const[askForValidation,setAskForValidation] = useState(false)
     const[columnDelete,setColumnDelete]=useState(null)
     const[triggerColumnDel,setTriggerColumnDel] = useState(false)
@@ -90,7 +100,9 @@ function Columns({columnColor,navHeight,setSuccesMsg,setErreurMsg,title,columnId
         <>      
                 { askForValidation &&  <ValidationBox validationText={validationText}  setAskForValidation={setAskForValidation}  type={"column"} triggerColumnDel={triggerColumnDel} setTriggerColumnDel={setTriggerColumnDel} setColumnDelete={setColumnDelete}/>}
 
-                <div className="columnContainer" style={{backgroundColor:columnColor}}>
+                <div  className="columnContainer" style={{ ...style, backgroundColor: columnColor }} ref={setNodeRef} 
+            {...attributes} 
+            {...listeners}>
                     <div className="columnTitle"> 
                         { isClicked && <ul className="columnOptionsContainer">
                                 <li>Liste des actions <span className="columnDel"  onClick={()=>{setIsClicked(false)

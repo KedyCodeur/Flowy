@@ -196,6 +196,7 @@ function BoardsBare({navHeight , boards , setBoards,setBoardActive,boardActive,s
                                     setBoards(boards => boards = copyBoard)
                                     
                                     setBoardActive(e.id);
+                                
                                     
                                     setIsClicked(!isClicked);
                                     
