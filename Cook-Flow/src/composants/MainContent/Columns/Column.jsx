@@ -1,19 +1,127 @@
 import React, { useRef, useEffect , useState} from "react";
-
+import ValidationBox from '../ValidationBox'
 import './Columns.css'
-function Columns({columnColor,navHeight,setSuccesMsg,setErreurMsg,title}){
+function Columns({columnColor,navHeight,setSuccesMsg,setErreurMsg,title,columnId,setUpdateColumns,updateColumns}){
 
+    
+    const[askForValidation,setAskForValidation] = useState(false)
+    const[columnDelete,setColumnDelete]=useState(null)
+    const[triggerColumnDel,setTriggerColumnDel] = useState(false)
+    const[validationText,setValidationText] = useState("")
+    
+    const[isInputVisible,setIsInputVisible]=useState(false)
+    const [inputValue,setInputValue] = useState("")
+        
+    const jwt = !!localStorage.getItem("jwt") ?  localStorage.getItem("jwt"):sessionStorage.getItem("jwt")
+    
     const [isClicked,setIsClicked] = useState(false)
 
+    
+    
+
+
+    function isCanBeColumn(e){
+        const column = e.target.value
+        const characters = [
+         "½","£","!", "\"", "#", "$", "%", "&", "'", "(", ")", "*","+", "/",":", ";", "<", "=", ">", "?","@","[", "\\", "]", "^", "`","{", "|", "}", "~"];
+        if(characters.some(char => column.includes(char)))return false;
+        return true;
+    }
+
+
+     useEffect(()=>{
+        async function deleteColumnFunc(columnId) {
+            
+            try{
+                const response = await fetch(`http://localhost:1337/api/columns/deleteUserColumn/${columnId}`, {
+                    method: "DELETE",
+                    headers: {
+                        "Authorization": `Bearer ${jwt}`
+                    }
+                });
+
+                if (response.ok) {
+                    
+                    setUpdateColumns(!updateColumns);
+                    setSuccesMsg("Colonne supprimée avec succès.");
+                }
+                else{
+                    setErreurMsg("Suppression échouée. Veuillez rafraîchir la page.");
+                }
+            }catch{
+                setErreurMsg("Suppression échouée. Veuillez rafraîchir la page.");
+            }
+        }
+
+            if(columnDelete){
+                deleteColumnFunc(columnDelete)
+            }
+
+
+
+     },[triggerColumnDel])
+
+    async function changeBoardName(name) {
+        try {
+            const response = await fetch(`http://localhost:1337/api/columns/changeColumnName/${columnId}`, {
+                method: "PUT",
+                headers: {
+                    "Content-Type": "application/json",
+                    "Authorization": `Bearer ${jwt}`
+                },
+                body: JSON.stringify({
+                    data: { newColumnName: name } 
+                })
+            });
+
+            if (response.ok) {
+                setIsInputVisible(false);
+                setInputValue("")
+                setUpdateColumns(!updateColumns)
+            }else{
+                setErreurMsg("La modification a échoué. Veuillez rafraîchir la page.");
+            }
+        } catch (error) {
+            setErreurMsg("La modification a échoué. Veuillez rafraîchir la page.");
+        }
+    }
+    
     return(
-        <>
+        <>      
+                { askForValidation &&  <ValidationBox validationText={validationText}  setAskForValidation={setAskForValidation}  type={"column"} triggerColumnDel={triggerColumnDel} setTriggerColumnDel={setTriggerColumnDel} setColumnDelete={setColumnDelete}/>}
+
                 <div className="columnContainer" style={{backgroundColor:columnColor}}>
                     <div className="columnTitle"> 
                         { isClicked && <ul className="columnOptionsContainer">
-                                <li  >Liste des actions <span className="columnDel" onClick={()=>setIsClicked(false)}  >❌</span></li>
-                                <li ><span className="optionColumnsText">Supprimer</span></li>
-                                <li ><span className="optionColumnsText">Renommer</span></li>
-                        </ul>}{title} <span className="columnOptionsButton" onClick={()=>setIsClicked(true)} >...</span></div>
+                                <li>Liste des actions <span className="columnDel"  onClick={()=>{setIsClicked(false)
+                                    setInputValue("")
+                                    setIsInputVisible(false)
+                                }}  >❌</span></li>
+                                <li ><span className="optionColumnsText" onClick={()=>{
+                                    setColumnDelete(columnId)
+                                    setValidationText(`supprimer le column "${title}"`)
+                                    setAskForValidation(true)
+                                }}>Supprimer</span></li>
+                                <li ><span className="optionColumnsText" onClick={()=>setIsInputVisible(true)}>Renommer {isInputVisible && <label htmlFor={columnId}> <input className="changeNameColumn" type="text" id="columnId" htmlFor={columnId} placeholder="Nouveau Nom" value={inputValue} onChange={e=>{
+                                    if(isCanBeColumn(e) && e.target.value.length <=30){
+                                        setInputValue(e.target.value)
+                                    }
+                                } }  onKeyDown={e=>{
+                                        if(e.key =="Enter"){
+                                            if(inputValue.trim()=="")return;
+                                            changeBoardName(inputValue);
+                                            setIsInputVisible(false)
+                                            setIsClicked(false)
+                                        }
+                                        if(e.key == "Escape"){
+                                            setIsInputVisible(false)
+                                            setInputValue("");
+                                            
+                                        }                                    
+
+                                    
+                                }} /></label>} </span></li>
+                        </ul>}{title} {!isClicked && <span className="columnOptionsButton" onClick={()=>setIsClicked(true)} >...</span>}</div>
                 </div>        
         </>
         

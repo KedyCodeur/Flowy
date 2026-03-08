@@ -167,7 +167,7 @@ function BoardsBare({navHeight , boards , setBoards,setBoardActive,boardActive,s
     return(
         <>
         
-        { askForValidation &&  <ValidationBox validationText={validationText} setTriggerBoardDel={setTriggerBoardDel} triggerBoardDel={triggerBoardDel} setAskForValidation={setAskForValidation} setBoardDelete={setBoardDelete} />}
+        { askForValidation &&  <ValidationBox validationText={validationText} setTriggerBoardDel={setTriggerBoardDel} triggerBoardDel={triggerBoardDel} setAskForValidation={setAskForValidation} setBoardDelete={setBoardDelete} type={"board"}/>}
         <div className="boards" ref={boardsNavRef}>
             <div className="boardsNavContainer">
                 <span className="boardSelected"  onClick={()=>{setIsClicked(!isClicked) 

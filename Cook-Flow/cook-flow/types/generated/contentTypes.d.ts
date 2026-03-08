@@ -483,6 +483,7 @@ export interface ApiColumnColumn extends Struct.CollectionTypeSchema {
       'api::column.column'
     > &
       Schema.Attribute.Private;
+    order: Schema.Attribute.Integer;
     publishedAt: Schema.Attribute.DateTime;
     updatedAt: Schema.Attribute.DateTime;
     updatedBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &

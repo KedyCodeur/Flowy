@@ -1,35 +1,39 @@
 
 import { forwardRef, useState } from 'react';
 import './ValidationBox.css'
-function ValidationBox({validationText,setTriggerBoardDel,triggerBoardDel,setAskForValidation,setBoardDelete}){
+function ValidationBox({validationText,setTriggerBoardDel,triggerBoardDel,setAskForValidation,setBoardDelete,type,triggerColumnDel,setTriggerColumnDel,setColumnDelete}){
     
-    function response(answer){
+    function response(answer,type){
         if(answer){
             
             setAskForValidation(false)
-            setTriggerBoardDel(!triggerBoardDel)
             
+            if(type == "board"){
+                setTriggerBoardDel(!triggerBoardDel)
+            }else{
+                setTriggerColumnDel(!triggerColumnDel)
+            }
         }
         else{
             setAskForValidation(false)
-            setBoardDelete(null)
+           
+            if(type == "board"){
+                setBoardDelete(null)
+            }else{
+                setColumnDelete(null)
+            }
         }
 
         }
-    useState(
-        
-        function boardDelete(){
-            
-        }
-    )
+
     return(<>
             <div className="validationContainer">
 
             <p>Etes vous sur que vous voulez {validationText} ?</p>
 
             <div className="validationButtonContainer">
-                <button onClick={()=>response(false)}>Annuler</button>
-                <button onClick={()=>response(true)}>Confirmer</button>
+                <button onClick={()=>response(false,type)}>Annuler</button>
+                <button onClick={()=>response(true,type)}>Confirmer</button>
             </div>
     </div>
     

@@ -3,11 +3,12 @@ import './MainContent.css'
 import './Columns/Columns.css'
 import BoardsBar from './BoardsBare'
 import Column from './Columns/Column'
+import Columns from "./Columns/Column";
 function MainContent({columnColor,background,navHeight,setSuccesMsg,setErreurMsg}){
 
     const[updateBoards,setUpdateBoards]=useState(false)
     const [boards, setBoards] = useState([])
-
+    const[isZeroColumn,setIsZeroColumn] = useState(true)
     const jwt = !!localStorage.getItem("jwt") ?  localStorage.getItem("jwt"):sessionStorage.getItem("jwt")
     const[boardActive,setBoardActive] = useState(null)
     const[statusBoards,setStatusBoards]=useState("En Chargement...")
@@ -16,8 +17,8 @@ function MainContent({columnColor,background,navHeight,setSuccesMsg,setErreurMsg
     const [columns, setColumns] = useState([])
     const [updateColumns,setUpdateColumns]=useState(true)
 
-
-    const createdFlag = useRef(false)
+    const [lenColumns,setLenColums]=useState(columns.length)
+  
 
     useEffect(() => {
             async function getUserBoards(jwt) {
@@ -66,6 +67,33 @@ function MainContent({columnColor,background,navHeight,setSuccesMsg,setErreurMsg
 
 
     useEffect(() => {
+        async function keepOrderSafe(columns){
+            const allColumns = columns.map((column,i) => {return({id : column.id,order : i + 1})})
+
+            try {
+                const response = await fetch(`http://localhost:1337/api/columns/orderChange`, {
+                    method: "PUT",
+                    headers: {
+                        "Content-Type": "application/json",
+                        "Authorization": `Bearer ${jwt}`
+                    },
+                    body: JSON.stringify({
+                        columns: allColumns
+                    })
+                });
+
+                if (response.ok) {
+
+                }else{
+                    setErreurMsg("La mise à jour de l'ordre a échoué. Veuillez rafraîchir la page.");
+                }
+            } catch (error) {
+                setErreurMsg("La mise à jour de l'ordre a échoué. Veuillez rafraîchir la page.");
+            }
+        }
+
+
+        
         async function getColumnsCards(){
         try {
                 const response = await fetch(`http://localhost:1337/api/columns/getActiveBoardElements/${boardActive}`, {
@@ -79,28 +107,39 @@ function MainContent({columnColor,background,navHeight,setSuccesMsg,setErreurMsg
              
                 const data = await response.json();
 
-              
+                
                 if (response.ok) {
                 console.log(data)
-                setColumns(data)
+                const orderedColums=data.sort((a, b) => a.order - b.order);
+                setColumns(orderedColums)
+                setIsZeroColumn(false)
+                if(lenColumns != orderedColums.length){
+                    await keepOrderSafe(orderedColums)
+                }
                 } else {
-                console.error("Board bulunamadı:", data);
+                setErreurMsg("Chargement échoué. Veuillez rafraîchir la page.");
                 }
 
-            } catch (error) {
-                console.error("Bağlantı hatası:", error);
+            } catch(err) {
+                console.log(err)
+                setErreurMsg("Chargement échoué. Veuillez rafraîchir la page.");
             }
         };
 
         if (boardActive) {
         getColumnsCards();
-        }   
+        }
+ 
     }, [boardActive,updateColumns]);
 
 
     const [numberColumn,setNumberColumn]=useState(0)
 
     async function createColumn() {
+        if(!boardActive){
+            setErreurMsg("Veuillez d'abord créer un tableau.");
+            return;
+        }
         try {
            
             const response = await fetch("http://localhost:1337/api/columns/createUserColumn", {
@@ -111,39 +150,37 @@ function MainContent({columnColor,background,navHeight,setSuccesMsg,setErreurMsg
                 },
                 body: JSON.stringify({
                     data: {
-                        columnName:`Nouveau Column ${numberColumn == 0 ? "" : numberColumn}`,
-                        boardId: boardActive 
+                        columnName:`Nouvelle Column ${numberColumn == 0 ? "" : numberColumn}`,
+                        boardId: boardActive,
+                        order:columns.length + 1
                     }   
                 })
             });
 
-         
             if (response.ok) {
 
                 setNumberColumn(numberColumn+1)
                 setUpdateColumns(!updateColumns)
             } else {
-                setErreurMsg("Eklenirken bir sorun oluştu.");
+                setErreurMsg("Création échouée. Veuillez rafraîchir la page.");
             }
-        } catch (error) {
-            console.error("Yaratma hatası:", error);
-            setErreurMsg("Sunucuya bağlanılamadı.");
+        } catch  {     
+
+            setErreurMsg("Création échouée. Veuillez rafraîchir la page.");
+
         }
     }
-
-
-
-    
 
     return(
         <>
         
         <div className="bodyFake"   style={{ backgroundImage: `url(${background})`}}> </div>
 
-        <div className="orderchange">
+        <div className="orderchange" style={["purple","maroon","black","blue","cadetblue"].includes(columnColor) ? {color:"white"}:{color:"black"}}>
             <BoardsBar navHeight={navHeight} boards={boards} setBoards={setBoards} setBoardActive={setBoardActive} boardActive={boardActive} setUpdateBoards={setUpdateBoards} updateBoards={updateBoards} setSuccesMsg={setSuccesMsg} setErreurMsg={setErreurMsg}  statusBoards={statusBoards}/>
             <ul className="ulColumns" style={{marginTop:`${navHeight + 50}px`}}>
-                {columns.map((column,i) => { return(<li key={column.id}><Column columnColor={columnColor} navHeight={navHeight} setSuccesMsg={setSuccesMsg} setErreurMsg={setErreurMsg} title={columns[i].columnName}/></li>)})}
+                {columns.length == 0 && <p className="placeholderColumn">Aucune colonne créée. Cliquez sur le bouton "+" pour commencer.</p>}
+                {columns.map((column,i) => { return(<li key={column.id}><Column columnColor={columnColor} navHeight={navHeight} setSuccesMsg={setSuccesMsg} setErreurMsg={setErreurMsg} title={columns[i].columnName} columnId={column.id} setUpdateColumns={setUpdateColumns} updateColumns={updateColumns}/></li>)})}
                 <li className="ColumnAdd" style={{backgroundColor:columnColor}} onClick={createColumn}>➕</li>
             </ul>
         </div>
