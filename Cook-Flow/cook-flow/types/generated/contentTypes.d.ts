@@ -506,7 +506,7 @@ export interface ApiTaskTask extends Struct.CollectionTypeSchema {
     draftAndPublish: true;
   };
   attributes: {
-    column: Schema.Attribute.Relation<'oneToOne', 'api::column.column'>;
+    column: Schema.Attribute.Relation<'manyToOne', 'api::column.column'>;
     createdAt: Schema.Attribute.DateTime;
     createdBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
       Schema.Attribute.Private;

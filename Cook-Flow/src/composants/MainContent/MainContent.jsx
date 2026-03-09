@@ -16,7 +16,7 @@ function MainContent({columnColor,background,navHeight,setSuccesMsg,setErreurMsg
     const[boardActive,setBoardActive] = useState(null)
     const[statusBoards,setStatusBoards]=useState("En Chargement...")
 
-    const[isOrderChanged,setIsOrderChanged]=useState()
+    
     
     const [columns, setColumns] = useState([])
     const [updateColumns,setUpdateColumns]=useState(true)
@@ -83,7 +83,7 @@ function MainContent({columnColor,background,navHeight,setSuccesMsg,setErreurMsg
 
         async function keepOrderSafe(columns){
             const allColumns = columns.map((column,i) => {return({id : column.id,order : i + 1})})
-
+            
             try {
                 const response = await fetch(`http://localhost:1337/api/columns/orderChange`, {
                     method: "PUT",
@@ -103,6 +103,31 @@ function MainContent({columnColor,background,navHeight,setSuccesMsg,setErreurMsg
                 }
             } catch (error) {
                 setErreurMsg("La mise à jour de l'ordre a échoué. Veuillez rafraîchir la page.");
+            }
+        }
+        
+        async function updateTaskOrder(allCards) {
+            try {
+                const response = await fetch('http://localhost:1337/api/tasks/orderChange', {
+                    method: 'PUT',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${jwt}` 
+                    },
+                    body: JSON.stringify({ 
+                        cards: allCards 
+                    })
+                });
+
+                if (!response.ok) {
+                    setErreurMsg("Impossible de sauvegarder l'ordre. Veuillez rafraîchir.");
+                }
+                    
+                
+
+            
+            } catch (error) {
+                setErreurMsg("Impossible de sauvegarder l'ordre. Veuillez rafraîchir.");
             }
         }
 
@@ -135,13 +160,16 @@ function MainContent({columnColor,background,navHeight,setSuccesMsg,setErreurMsg
                     }
 
                 })
+
+
                 
                 setColumns(orderedColums)
                 setIsZeroColumn(false)
-                if(lenColumns != orderedColums.length || isOrderChanged){
+                if(lenColumns != orderedColums.length){
                     await keepOrderSafe(orderedColums)
                     setLenColums(orderedColums.length)
                 }
+
                 } else {
                 setErreurMsg("Chargement échoué. Veuillez rafraîchir la page.");
                 }
@@ -157,6 +185,7 @@ function MainContent({columnColor,background,navHeight,setSuccesMsg,setErreurMsg
         }
  
     }, [boardActive,updateColumns]);
+
 
 
     const [numberColumn,setNumberColumn]=useState(0)
@@ -196,6 +225,8 @@ function MainContent({columnColor,background,navHeight,setSuccesMsg,setErreurMsg
 
         }
     }
+
+
 
     function orderExchange(e) {
         const { active, over } = e;

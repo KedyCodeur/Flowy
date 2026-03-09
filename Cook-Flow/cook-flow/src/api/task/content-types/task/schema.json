@@ -31,8 +31,9 @@
     },
     "column": {
       "type": "relation",
-      "relation": "oneToOne",
-      "target": "api::column.column"
+      "relation": "manyToOne",
+      "target": "api::column.column",
+      "inversedBy": "cards"
     },
     "order": {
       "type": "integer"

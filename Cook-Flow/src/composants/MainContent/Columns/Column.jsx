@@ -40,7 +40,39 @@ function Columns({columnColor,setSuccesMsg,setErreurMsg,title,columnId,setUpdate
         if(characters.some(char => column.includes(char)))return false;
         return true;
     }
+    
+    async function createCarte(columnId) {
 
+        
+        try {
+            
+            const demande = await fetch("http://localhost:1337/api/tasks/createUserCarte", {
+                method: "POST", 
+                headers: {
+                    "Content-Type": "application/json",
+                    "Authorization": `Bearer ${jwt}`
+                },
+                body: JSON.stringify({
+                    data: {
+                        Order: cards.length + 1,   
+                        columnId: columnId  
+                    }
+                })
+            });
+
+            if (demande.ok) {
+                const result = await demande.json();
+
+                setUpdateColumns(!updateColumns); 
+            } else {
+                const errorData = await result.json();
+                setErreurMsg("Hata: " + (errorData.error || "Kart oluşturulamadı."));
+            }
+        } catch (error) {
+            console.error("İstek hatası:", error);
+            setErreurMsg("Sunucuya bağlanılamadı.");
+        }
+    }
 
      useEffect(()=>{
         async function deleteColumnFunc(columnId) {
@@ -98,7 +130,9 @@ function Columns({columnColor,setSuccesMsg,setErreurMsg,title,columnId,setUpdate
             setErreurMsg("La modification a échoué. Veuillez rafraîchir la page.");
         }
     }
-    
+
+
+
     return(
         <>      {infoWanted &&   <Cardinfo card={[cards[cardActiveId]]}/>}
                 { askForValidation &&  <ValidationBox validationText={validationText}  setAskForValidation={setAskForValidation}  type={"column"} triggerColumnDel={triggerColumnDel} setTriggerColumnDel={setTriggerColumnDel} setColumnDelete={setColumnDelete}/>}
@@ -139,7 +173,8 @@ function Columns({columnColor,setSuccesMsg,setErreurMsg,title,columnId,setUpdate
                         </ul>}{title} {!isClicked && <span className="columnOptionsButton" onClick={()=>setIsClicked(true)} >...</span>}</div>
                         
                         <ul className="cardsContainer">
-                            {cards.map((card,i) => {return(<Card  key={i} setInfoWanted={setInfoWanted} infoWanted={infoWanted} card={card} />)})}
+                            {cards.length !== 0 ? cards.map((card,i) => {return(<Card  key={i} setInfoWanted={setInfoWanted} infoWanted={infoWanted} card={card} />)}) : <p>Aucune carte, veuillez en ajouter une.</p> }
+                            <li className="carteAdd" onClick={()=>{createCarte(columnId)}}>➕ Ajouter une carte</li>
                         </ul>
                 </div>        
         </>

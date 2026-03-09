@@ -14,11 +14,6 @@
     "columnName": {
       "type": "string"
     },
-    "cards": {
-      "type": "relation",
-      "relation": "oneToMany",
-      "target": "api::task.task"
-    },
     "board": {
       "type": "relation",
       "relation": "oneToOne",
@@ -31,6 +26,12 @@
     },
     "order": {
       "type": "integer"
+    },
+    "cards": {
+      "type": "relation",
+      "relation": "oneToMany",
+      "target": "api::task.task",
+      "mappedBy": "column"
     }
   }
 }

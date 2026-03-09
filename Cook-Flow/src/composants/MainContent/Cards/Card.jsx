@@ -13,7 +13,7 @@ function Card({card,setInfoWanted,infoWanted}){
     return(
         <>  
             
-            <li key={card.id}  onClick={()=>{setInfoWanted(!infoWanted)}}>{card.taskName}</li>
+            <li  className="card" key={card.id}  onClick={()=>{setInfoWanted(!infoWanted)}}>{card.taskName}</li>
         </>
         
     );
