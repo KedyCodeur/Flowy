@@ -1,11 +1,13 @@
 import React, { useRef, useEffect , useState} from "react";
 import ValidationBox from '../ValidationBox'
 import './Columns.css'
+import '../Cards/Card.css'
 import { useSortable } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
+import Card from '../Cards/Card'
+import Cardinfo from '../Cards/CardInfo'
 
-
-function Columns({columnColor,setSuccesMsg,setErreurMsg,title,columnId,setUpdateColumns,updateColumns}){
+function Columns({columnColor,setSuccesMsg,setErreurMsg,title,columnId,setUpdateColumns,updateColumns,cards}){
     
     const {attributes,listeners,setNodeRef,transform,transition, } = useSortable({ id:columnId});
 
@@ -26,8 +28,9 @@ function Columns({columnColor,setSuccesMsg,setErreurMsg,title,columnId,setUpdate
     
     const [isClicked,setIsClicked] = useState(false)
 
-    
-    
+    const [infoWanted,setInfoWanted]=useState(false)
+
+    const [cardActiveId,setCardActiveId]=useState(null)
 
 
     function isCanBeColumn(e){
@@ -97,7 +100,7 @@ function Columns({columnColor,setSuccesMsg,setErreurMsg,title,columnId,setUpdate
     }
     
     return(
-        <>      
+        <>      {infoWanted &&   <Cardinfo card={[cards[cardActiveId]]}/>}
                 { askForValidation &&  <ValidationBox validationText={validationText}  setAskForValidation={setAskForValidation}  type={"column"} triggerColumnDel={triggerColumnDel} setTriggerColumnDel={setTriggerColumnDel} setColumnDelete={setColumnDelete}/>}
 
                 <div  className="columnContainer" style={{ ...style, backgroundColor: columnColor }} ref={setNodeRef} 
@@ -132,8 +135,12 @@ function Columns({columnColor,setSuccesMsg,setErreurMsg,title,columnId,setUpdate
                                         }                                    
 
                                     
-                                }} /></label>} </span></li>
+                                }} /></label>} </span> </li>
                         </ul>}{title} {!isClicked && <span className="columnOptionsButton" onClick={()=>setIsClicked(true)} >...</span>}</div>
+                        
+                        <ul className="cardsContainer">
+                            {cards.map((card,i) => {return(<Card  key={i} setInfoWanted={setInfoWanted} infoWanted={infoWanted} card={card} />)})}
+                        </ul>
                 </div>        
         </>
         

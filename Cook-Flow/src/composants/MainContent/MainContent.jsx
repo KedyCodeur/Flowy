@@ -127,6 +127,15 @@ function MainContent({columnColor,background,navHeight,setSuccesMsg,setErreurMsg
                 if (response.ok) {
                 console.log(data)
                 const orderedColums=data.sort((a, b) => a.order - b.order);
+                
+                orderedColums.map((column,i) => {
+                    if(column.cards){
+                        const cards = column.cards.sort((a, b) => a.order - b.order);
+                        orderedColums[i].cards = cards;
+                    }
+
+                })
+                
                 setColumns(orderedColums)
                 setIsZeroColumn(false)
                 if(lenColumns != orderedColums.length || isOrderChanged){
@@ -225,7 +234,7 @@ function MainContent({columnColor,background,navHeight,setSuccesMsg,setErreurMsg
                     
                     {columns.length == 0 && <p className="placeholderColumn">Aucune colonne créée. Cliquez sur le bouton "+" pour commencer.</p>}
                     <SortableContext items={columns} strategy={horizontalListSortingStrategy}>
-                        {columns.map((column,i) => { return(<li key={column.id}><Column columnColor={columnColor}  setSuccesMsg={setSuccesMsg} setErreurMsg={setErreurMsg} title={columns[i].columnName} columnId={column.id} setUpdateColumns={setUpdateColumns} updateColumns={updateColumns}/></li>)})}
+                        {columns.map((column,i) => { return(<li key={column.id}><Column columnColor={columnColor}  setSuccesMsg={setSuccesMsg} setErreurMsg={setErreurMsg} title={columns[i].columnName} columnId={column.id} setUpdateColumns={setUpdateColumns} updateColumns={updateColumns} cards={column.cards} /></li>)})}
                     </SortableContext>
                     <li className="ColumnAdd" style={{backgroundColor:columnColor}} onClick={createColumn}>➕</li>
                 </ul>

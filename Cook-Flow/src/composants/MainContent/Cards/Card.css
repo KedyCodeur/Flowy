@@ -1,0 +1,40 @@
+
+.cardsContainer{
+    margin-top: 10px;
+}
+.cardsContainer li{
+    list-style-position: inside;
+    list-style-type: none;
+    background-color: aliceblue;
+    color: black !important;
+    border-radius: 5px;
+    border: #333;
+    margin-top: 10px;
+    width: 100%;
+    height: fit-content;
+    padding: 0.5rem;
+    max-width: 35rem;
+    overflow-wrap: break-word;
+    overflow-wrap: break-word; 
+    word-break: break-word;     
+    white-space: normal;     
+}
+
+.cardsContainer li:hover{
+    cursor: pointer;
+    background-color: rgba(240, 248, 255, 0.87);
+}
+
+.cardInfoContainer{
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50% , -50%);
+    height: 30rem;
+    width: 50rem;
+    border-radius: 5px;
+    background-color: #333;
+    z-index: 998;
+    border-radius: 5px;
+    box-shadow: 1px 1px 10px black;
+}

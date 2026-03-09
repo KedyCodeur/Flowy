@@ -19,7 +19,8 @@
       "enum": [
         "À faire",
         "En cours",
-        "Terminé"
+        "Terminé",
+        "space"
       ]
     },
     "date": {
@@ -32,6 +33,9 @@
       "type": "relation",
       "relation": "oneToOne",
       "target": "api::column.column"
+    },
+    "order": {
+      "type": "integer"
     }
   }
 }

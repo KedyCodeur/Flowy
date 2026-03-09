@@ -515,9 +515,10 @@ export interface ApiTaskTask extends Struct.CollectionTypeSchema {
     locale: Schema.Attribute.String & Schema.Attribute.Private;
     localizations: Schema.Attribute.Relation<'oneToMany', 'api::task.task'> &
       Schema.Attribute.Private;
+    order: Schema.Attribute.Integer;
     publishedAt: Schema.Attribute.DateTime;
     statue: Schema.Attribute.Enumeration<
-      ['\u00C0 faire', 'En cours', 'Termin\u00E9']
+      ['\u00C0 faire', 'En cours', 'Termin\u00E9', 'space']
     >;
     taskName: Schema.Attribute.String;
     updatedAt: Schema.Attribute.DateTime;
