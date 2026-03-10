@@ -82,6 +82,12 @@
     "bg": {
       "type": "string",
       "unique": true
+    },
+    "cards": {
+      "type": "relation",
+      "relation": "oneToMany",
+      "target": "api::task.task",
+      "mappedBy": "user"
     }
   }
 }

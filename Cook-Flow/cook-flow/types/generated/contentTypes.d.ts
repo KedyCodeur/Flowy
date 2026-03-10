@@ -510,7 +510,7 @@ export interface ApiTaskTask extends Struct.CollectionTypeSchema {
     createdAt: Schema.Attribute.DateTime;
     createdBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
       Schema.Attribute.Private;
-    date: Schema.Attribute.DateTime;
+    date: Schema.Attribute.Date;
     description: Schema.Attribute.Text;
     locale: Schema.Attribute.String & Schema.Attribute.Private;
     localizations: Schema.Attribute.Relation<'oneToMany', 'api::task.task'> &
@@ -524,6 +524,10 @@ export interface ApiTaskTask extends Struct.CollectionTypeSchema {
     updatedAt: Schema.Attribute.DateTime;
     updatedBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
       Schema.Attribute.Private;
+    user: Schema.Attribute.Relation<
+      'manyToOne',
+      'plugin::users-permissions.user'
+    >;
   };
 }
 
@@ -987,6 +991,7 @@ export interface PluginUsersPermissionsUser
     bg: Schema.Attribute.String & Schema.Attribute.Unique;
     blocked: Schema.Attribute.Boolean & Schema.Attribute.DefaultTo<false>;
     boards: Schema.Attribute.Relation<'oneToMany', 'api::board.board'>;
+    cards: Schema.Attribute.Relation<'oneToMany', 'api::task.task'>;
     color: Schema.Attribute.String & Schema.Attribute.Unique;
     confirmationToken: Schema.Attribute.String & Schema.Attribute.Private;
     confirmed: Schema.Attribute.Boolean & Schema.Attribute.DefaultTo<false>;

@@ -1,25 +1,42 @@
 
 import { forwardRef, useState } from 'react';
 import './ValidationBox.css'
-function ValidationBox({validationText,setTriggerBoardDel,triggerBoardDel,setAskForValidation,setBoardDelete,type,triggerColumnDel,setTriggerColumnDel,setColumnDelete}){
+function ValidationBox({validationText,setTriggerBoardDel,triggerBoardDel,setAskForValidation,setBoardDelete,type,triggerColumnDel,setTriggerColumnDel,setColumnDelete,setAskForValidationCard,triggerCardDel,setTriggerCardDel,setCardDelete}){
     
     function response(answer,type){
         if(answer){
             
-            setAskForValidation(false)
+            if(type == "card"){
+                 setAskForValidationCard(false)
+            }else{
+                 setAskForValidation(false)
+            }
             
             if(type == "board"){
                 setTriggerBoardDel(!triggerBoardDel)
-            }else{
+            }
+            else if(type =="card"){
+                setTriggerCardDel(!triggerCardDel)
+            }
+            else{
                 setTriggerColumnDel(!triggerColumnDel)
             }
         }
         else{
-            setAskForValidation(false)
+
+            if(type == "card"){
+                 setAskForValidationCard(false)
+            }else{
+                 setAskForValidation(false)
+            }
            
             if(type == "board"){
                 setBoardDelete(null)
-            }else{
+            }
+            else if(type =="card"){
+                setCardDelete(null)
+            }
+            else{
                 setColumnDelete(null)
             }
         }

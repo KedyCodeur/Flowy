@@ -21,6 +21,10 @@
 }
 
 .validationContainer p{
+        width: fit-content;
+    max-width: 100%;
+    word-wrap: break-word;
+    white-space: normal;
     font-size: 1.3em;
     text-align: center;
     font-family:'Lucida Sans', 'Lucida Sans Regular', 'Lucida Grande', 'Lucida Sans Unicode', Geneva, Verdana, sans-serif;

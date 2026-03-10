@@ -5,7 +5,7 @@ import '../Cards/Card.css'
 import { useSortable } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
 import Card from '../Cards/Card'
-import Cardinfo from '../Cards/CardInfo'
+import CardInfo from '../Cards/CardInfo'
 
 function Columns({columnColor,setSuccesMsg,setErreurMsg,title,columnId,setUpdateColumns,updateColumns,cards}){
     
@@ -23,7 +23,11 @@ function Columns({columnColor,setSuccesMsg,setErreurMsg,title,columnId,setUpdate
     
     const[isInputVisible,setIsInputVisible]=useState(false)
     const [inputValue,setInputValue] = useState("")
-        
+    
+
+
+
+
     const jwt = !!localStorage.getItem("jwt") ?  localStorage.getItem("jwt"):sessionStorage.getItem("jwt")
     
     const [isClicked,setIsClicked] = useState(false)
@@ -65,12 +69,12 @@ function Columns({columnColor,setSuccesMsg,setErreurMsg,title,columnId,setUpdate
 
                 setUpdateColumns(!updateColumns); 
             } else {
-                const errorData = await result.json();
-                setErreurMsg("Hata: " + (errorData.error || "Kart oluşturulamadı."));
+                
+                setErreurMsg("Erreur lors de la création");
             }
-        } catch (error) {
-            console.error("İstek hatası:", error);
-            setErreurMsg("Sunucuya bağlanılamadı.");
+        } catch  {
+            
+            setErreurMsg("Erreur lors de la création");
         }
     }
 
@@ -104,7 +108,10 @@ function Columns({columnColor,setSuccesMsg,setErreurMsg,title,columnId,setUpdate
 
 
 
-     },[triggerColumnDel])
+     },[triggerColumnDel])  
+
+
+
 
     async function changeBoardName(name) {
         try {
@@ -131,11 +138,49 @@ function Columns({columnColor,setSuccesMsg,setErreurMsg,title,columnId,setUpdate
         }
     }
 
+    
+    const[askForValidationCard,setAskForValidationCard] = useState(false)
+    const[cardDelete,setCardDelete]=useState(null)
+    const[triggerCardDel,setTriggerCardDel] = useState(false)
+    const[validationTextCard,setValidationTextCard] = useState("")
 
 
+     useEffect(()=>{
+        async function deleteUserCard(cardDelete) {
+            
+            try{
+                const response = await fetch(`http://localhost:1337/api/tasks/deleteUserCard/${cardDelete}`, {
+                    method: "DELETE",
+                    headers: {
+                        "Authorization": `Bearer ${jwt}`
+                    }
+                });
+
+                if (response.ok) {
+                    
+                    setUpdateColumns(!updateColumns);
+                    setSuccesMsg("Carte supprimée avec succès.");
+                }
+                else{
+                    setErreurMsg("Suppression échouée. Veuillez rafraîchir la page.");
+                }
+            }catch(err){
+                setErreurMsg("Suppression échouée. Veuillez rafraîchir la page.");
+            }
+        }
+
+            if(cardDelete){
+                deleteUserCard(cardDelete)
+            }
+
+
+
+     },[triggerCardDel])
+    
     return(
-        <>      {infoWanted &&   <Cardinfo card={[cards[cardActiveId]]}/>}
+        <>      {infoWanted &&  <CardInfo card={cards.find(card => card.id === cardActiveId)}  setInfoWanted={setInfoWanted} setErreurMsg={setErreurMsg} setSuccesMsg={setSuccesMsg}  setUpdateColumns={setUpdateColumns} updateColumns={updateColumns}/> }
                 { askForValidation &&  <ValidationBox validationText={validationText}  setAskForValidation={setAskForValidation}  type={"column"} triggerColumnDel={triggerColumnDel} setTriggerColumnDel={setTriggerColumnDel} setColumnDelete={setColumnDelete}/>}
+                { askForValidationCard &&  <ValidationBox validationText={validationTextCard}  setAskForValidationCard={setAskForValidationCard}  type={"card"} triggerCardDel={triggerCardDel} setTriggerCardDel={setTriggerCardDel} setCardDelete={setCardDelete}/>}
 
                 <div  className="columnContainer" style={{ ...style, backgroundColor: columnColor }} ref={setNodeRef} 
             {...attributes} 
@@ -173,7 +218,7 @@ function Columns({columnColor,setSuccesMsg,setErreurMsg,title,columnId,setUpdate
                         </ul>}{title} {!isClicked && <span className="columnOptionsButton" onClick={()=>setIsClicked(true)} >...</span>}</div>
                         
                         <ul className="cardsContainer">
-                            {cards.length !== 0 ? cards.map((card,i) => {return(<Card  key={i} setInfoWanted={setInfoWanted} infoWanted={infoWanted} card={card} />)}) : <p>Aucune carte, veuillez en ajouter une.</p> }
+                            {cards.length !== 0 ? cards.map((card,i) => {return(<Card  key={i} setInfoWanted={setInfoWanted}   card={card} setCardActiveId={setCardActiveId}  setValidationTextCard={setValidationTextCard} setAskForValidationCard={setAskForValidationCard} setCardDelete={setCardDelete} cardDelete={cardDelete} />)}) : <p>Aucune carte, veuillez en ajouter une.</p> }
                             <li className="carteAdd" onClick={()=>{createCarte(columnId)}}>➕ Ajouter une carte</li>
                         </ul>
                 </div>        

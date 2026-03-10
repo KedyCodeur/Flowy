@@ -53,19 +53,7 @@
     background-color: rgba(240, 248, 255, 0.87);
 }
 
-.cardInfoContainer{
-    position: absolute;
-    top: 50%;
-    left: 50%;
-    transform: translate(-50% , -50%);
-    height: 30rem;
-    width: 50rem;
-    border-radius: 5px;
-    background-color: #333;
-    z-index: 998;
 
-    box-shadow: 1px 1px 10px black;
-}
 
 .carteAdd{
     width: fit-content !important;
@@ -74,4 +62,26 @@
     justify-content: center;
     align-items: center;
 }
+.taskNameText{
+    max-width: 100%;
+    word-wrap: break-word;
+    white-space: normal;
+}
+.cardInside{
+    display: flex;
+    flex-direction: column ;
+    justify-content: center;
+    align-items: center;
+    gap: 3px;
 
+}
+.textLittle{
+    font-size: 0.8em;
+    font-weight: 800;
+}
+
+.cardDeleteButton{
+    margin-left:10px;
+    z-index: 999;
+    cursor: pointer;
+}

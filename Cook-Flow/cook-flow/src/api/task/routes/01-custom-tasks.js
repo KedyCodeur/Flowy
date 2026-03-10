@@ -18,5 +18,23 @@ module.exports = {
           middlewares: [],
       },
     },
+    {
+      method: 'PUT',
+      path: '/tasks/changeCard/:id',
+      handler: 'task.changeCard',
+      config: {
+          policies: [],
+          middlewares: [],
+      },
+    },
+    {
+      method: 'DELETE',
+      path: '/tasks/deleteUserCard/:id',
+      handler: 'task.deleteUserCard',
+      config: {
+          policies: [],
+          middlewares: [],
+      },
+    },
   ],
 };
