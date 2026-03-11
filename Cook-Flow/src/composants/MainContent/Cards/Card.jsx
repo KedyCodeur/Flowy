@@ -8,10 +8,21 @@ import Cardinfo from '../Cards/CardInfo'
 
 function Card({card,setInfoWanted,setCardActiveId,setValidationTextCard,setAskForValidationCard,setCardDelete}){
     
+    const {
+        attributes,
+        listeners,
+        setNodeRef,
+        transform,
+        transition,
+        isDragging
+    } = useSortable({ id: card.id,data: {type: "Card"}});
 
 
-
-
+    const style = {
+            transform: CSS.Transform.toString(transform),
+            transition,
+            opacity: isDragging ? 0.5 : 1, 
+        };
 
 
 
@@ -21,7 +32,11 @@ function Card({card,setInfoWanted,setCardActiveId,setValidationTextCard,setAskFo
         <>  
         
 
-        <li className="card" onClick={() => {
+        <li className="card" ref={setNodeRef}     
+            style={style}       
+            {...attributes}      
+            {...listeners}      
+        onClick={() => {
             setInfoWanted(true);
             setCardActiveId(card.id);
         }}>

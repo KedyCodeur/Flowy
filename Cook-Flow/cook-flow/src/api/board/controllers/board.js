@@ -87,7 +87,32 @@ async changeBoardName(ctx) {
   } catch (err) {
     ctx.status = 500;
   }
-}
+},
+
+
+async globalCleanup(ctx) {
+    try {
+      const homelessColumns = await strapi.db.query('api::column.column').deleteMany({ // deleteMany daha güvenlidir
+        where: {
+          board: { id: { $null: true } }
+        }
+      });
+
+      const homelessTasks = await strapi.db.query('api::task.task').deleteMany({
+        where: {
+          column: { id: { $null: true } }
+        }
+      });
+
+      return { 
+        message: "Temizlik tamamlandı", 
+        columnsRemoved: homelessColumns.count,
+        tasksRemoved: homelessTasks.count 
+      };
+    } catch (err) {
+      return ctx.badRequest("Temizlik yapılamadı", { error: err });
+    }
+  },
 
 
 }));

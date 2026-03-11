@@ -450,6 +450,7 @@ export interface ApiBoardBoard extends Struct.CollectionTypeSchema {
     localizations: Schema.Attribute.Relation<'oneToMany', 'api::board.board'> &
       Schema.Attribute.Private;
     publishedAt: Schema.Attribute.DateTime;
+    sa: Schema.Attribute.Relation<'oneToMany', 'api::column.column'>;
     updatedAt: Schema.Attribute.DateTime;
     updatedBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
       Schema.Attribute.Private;
@@ -471,7 +472,7 @@ export interface ApiColumnColumn extends Struct.CollectionTypeSchema {
     draftAndPublish: true;
   };
   attributes: {
-    board: Schema.Attribute.Relation<'oneToOne', 'api::board.board'>;
+    board: Schema.Attribute.Relation<'manyToOne', 'api::board.board'>;
     cards: Schema.Attribute.Relation<'oneToMany', 'api::task.task'>;
     columnName: Schema.Attribute.String;
     createdAt: Schema.Attribute.DateTime;

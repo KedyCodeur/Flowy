@@ -2,14 +2,17 @@ import React, { useRef, useEffect , useState} from "react";
 import ValidationBox from '../ValidationBox'
 import './Columns.css'
 import '../Cards/Card.css'
-import { useSortable } from '@dnd-kit/sortable';
+import { DndContext, closestCorners,PointerSensor,useSensor,useSensors,TouchSensor} from '@dnd-kit/core';
+import { arrayMove, SortableContext, verticalListSortingStrategy,useSortable } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
 import Card from '../Cards/Card'
 import CardInfo from '../Cards/CardInfo'
 
 function Columns({columnColor,setSuccesMsg,setErreurMsg,title,columnId,setUpdateColumns,updateColumns,cards}){
     
-    const {attributes,listeners,setNodeRef,transform,transition, } = useSortable({ id:columnId});
+    const {attributes,listeners,setNodeRef,transform,transition, } = useSortable({ id:columnId, data: {type: "Column"}});
+
+
 
     const style = {
             transform: CSS.Transform.toString(transform),
@@ -44,7 +47,23 @@ function Columns({columnColor,setSuccesMsg,setErreurMsg,title,columnId,setUpdate
         if(characters.some(char => column.includes(char)))return false;
         return true;
     }
-    
+
+    async function cleanGlobaly() {
+      
+        try{
+            await fetch("http://localhost:1337/api/boards/globalCleanup", {
+            method: "POST",
+            headers: {
+                "Authorization": `Bearer ${jwt}`, 
+                "Content-Type": "application/json"
+            }
+        });
+
+        }catch(err){
+            console.log(err)
+        }
+    }
+
     async function createCarte(columnId) {
 
         
@@ -90,9 +109,10 @@ function Columns({columnColor,setSuccesMsg,setErreurMsg,title,columnId,setUpdate
                 });
 
                 if (response.ok) {
-                    
+
                     setUpdateColumns(!updateColumns);
                     setSuccesMsg("Colonne supprimée avec succès.");
+                    cleanGlobaly()
                 }
                 else{
                     setErreurMsg("Suppression échouée. Veuillez rafraîchir la page.");
@@ -109,7 +129,6 @@ function Columns({columnColor,setSuccesMsg,setErreurMsg,title,columnId,setUpdate
 
 
      },[triggerColumnDel])  
-
 
 
 
@@ -144,6 +163,42 @@ function Columns({columnColor,setSuccesMsg,setErreurMsg,title,columnId,setUpdate
     const[triggerCardDel,setTriggerCardDel] = useState(false)
     const[validationTextCard,setValidationTextCard] = useState("")
 
+    async function updateTaskOrder(allCards) {
+                
+                try {
+                    const response = await fetch('http://localhost:1337/api/tasks/orderChange', {
+                        method: 'PUT',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'Authorization': `Bearer ${jwt}` 
+                        },
+                        body: JSON.stringify({ 
+                            cards: allCards 
+                        })
+                    });
+    
+                    if (!response.ok) {
+                        setErreurMsg("Impossible de sauvegarder l'ordre. Veuillez rafraîchir.");
+                    }
+                        
+                    
+    
+                
+                } catch (error) {
+                    setErreurMsg("Impossible de sauvegarder l'ordre. Veuillez rafraîchir.");
+                }
+        }
+
+    useEffect(()=>{
+         const allCards = cards.map((card, i) => ({...card,order: i + 1}));
+         try{
+            updateTaskOrder(allCards)
+         }catch{
+
+         } // on mets rien parce que si jamais il echoue l'utilisateur peut pas savoir et pas besoin de confondre sa tete non plus en tout cas meme s'il marche juste une fois il va regler tout les problémes
+     },[updateColumns])
+
+
 
      useEffect(()=>{
         async function deleteUserCard(cardDelete) {
@@ -155,11 +210,12 @@ function Columns({columnColor,setSuccesMsg,setErreurMsg,title,columnId,setUpdate
                         "Authorization": `Bearer ${jwt}`
                     }
                 });
-
+                
                 if (response.ok) {
                     
                     setUpdateColumns(!updateColumns);
                     setSuccesMsg("Carte supprimée avec succès.");
+                    cleanGlobaly()
                 }
                 else{
                     setErreurMsg("Suppression échouée. Veuillez rafraîchir la page.");
@@ -188,6 +244,7 @@ function Columns({columnColor,setSuccesMsg,setErreurMsg,title,columnId,setUpdate
                     <div className="columnTitle"> 
                         { isClicked && <ul className="columnOptionsContainer">
                                 <li>Liste des actions <span className="columnDel"  onClick={()=>{setIsClicked(false)
+                                    e.stopPropagation()
                                     setInputValue("")
                                     setIsInputVisible(false)
                                 }}  >❌</span></li>
@@ -218,7 +275,11 @@ function Columns({columnColor,setSuccesMsg,setErreurMsg,title,columnId,setUpdate
                         </ul>}{title} {!isClicked && <span className="columnOptionsButton" onClick={()=>setIsClicked(true)} >...</span>}</div>
                         
                         <ul className="cardsContainer">
-                            {cards.length !== 0 ? cards.map((card,i) => {return(<Card  key={i} setInfoWanted={setInfoWanted}   card={card} setCardActiveId={setCardActiveId}  setValidationTextCard={setValidationTextCard} setAskForValidationCard={setAskForValidationCard} setCardDelete={setCardDelete} cardDelete={cardDelete} />)}) : <p>Aucune carte, veuillez en ajouter une.</p> }
+                               
+                                <SortableContext items={cards} strategy={verticalListSortingStrategy}>
+                                    {cards.length !== 0 ? cards.map((card,i) => {return(<Card  key={i} setInfoWanted={setInfoWanted}   card={card} setCardActiveId={setCardActiveId}  setValidationTextCard={setValidationTextCard} setAskForValidationCard={setAskForValidationCard} setCardDelete={setCardDelete} cardDelete={cardDelete} />)}) : <p>Aucune carte, veuillez en ajouter une.</p> }
+                                </SortableContext>
+                                
                             <li className="carteAdd" onClick={()=>{createCarte(columnId)}}>➕ Ajouter une carte</li>
                         </ul>
                 </div>        

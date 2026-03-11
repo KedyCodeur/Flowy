@@ -56,6 +56,21 @@ function BoardsBare({navHeight , boards , setBoards,setBoardActive,boardActive,s
                 setErreurMsg("Impossible de créer le tableau. Réessayez.");
         }
     }
+    async function cleanGlobaly() {
+          
+            try{
+                await fetch("http://localhost:1337/api/boards/globalCleanup", {
+                method: "POST",
+                headers: {
+                    "Authorization": `Bearer ${jwt}`, 
+                    "Content-Type": "application/json"
+                }
+            });
+    
+            }catch(err){
+                console.log(err)
+            }
+        }
 
      useEffect(()=>{
             async function deleteBoard(id){
@@ -74,6 +89,7 @@ function BoardsBare({navHeight , boards , setBoards,setBoardActive,boardActive,s
                         const newBoards = copyBoards.filter((board,index) => index !== boardIndex)
                         setBoards(newBoards)
                         setSuccesMsg("Tableau supprimé avec succès.")
+                        cleanGlobaly()
                     } else {
                         setErreurMsg("Échec de la suppression. Veuillez réessayer.");
                     }

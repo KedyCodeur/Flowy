@@ -14,7 +14,7 @@
     "boardName": {
       "type": "string"
     },
-    "columns": {
+    "sa": {
       "type": "relation",
       "relation": "oneToMany",
       "target": "api::column.column"
@@ -23,6 +23,12 @@
       "type": "relation",
       "relation": "oneToOne",
       "target": "plugin::users-permissions.user"
+    },
+    "columns": {
+      "type": "relation",
+      "relation": "oneToMany",
+      "target": "api::column.column",
+      "mappedBy": "board"
     }
   }
 }

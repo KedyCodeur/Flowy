@@ -16,8 +16,9 @@
     },
     "board": {
       "type": "relation",
-      "relation": "oneToOne",
-      "target": "api::board.board"
+      "relation": "manyToOne",
+      "target": "api::board.board",
+      "inversedBy": "columns"
     },
     "user": {
       "type": "relation",

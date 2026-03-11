@@ -4,7 +4,7 @@ import './Columns/Columns.css'
 import BoardsBar from './BoardsBare'
 import Column from './Columns/Column'
 
-import { DndContext, closestCorners,PointerSensor,useSensor,useSensors,TouchSensor} from '@dnd-kit/core';
+import { DndContext, closestCorners,PointerSensor,useSensor,useSensors,TouchSensor,rectIntersection} from '@dnd-kit/core';
 import { arrayMove, SortableContext, horizontalListSortingStrategy } from '@dnd-kit/sortable';
 
 function MainContent({columnColor,background,navHeight,setSuccesMsg,setErreurMsg}){
@@ -25,7 +25,7 @@ function MainContent({columnColor,background,navHeight,setSuccesMsg,setErreurMsg
 
     const sensors = useSensors(
         useSensor(PointerSensor, {
-            activationConstraint: { distance: 8 } 
+            activationConstraint: { distance: 3 } 
         }),
         useSensor(TouchSensor, {
             activationConstraint: {
@@ -51,7 +51,11 @@ function MainContent({columnColor,background,navHeight,setSuccesMsg,setErreurMsg
                 if(demande.ok){
                      if (data && data.length > 0) {
                         setBoards(data);
-                        setBoardActive(data[0].id)
+                        if(!boardActive){
+                            setBoardActive(b => b= data[0].id)
+                            console.log(boardActive)
+                        }
+                        
 
                   
                     }else{
@@ -106,30 +110,6 @@ function MainContent({columnColor,background,navHeight,setSuccesMsg,setErreurMsg
             }
         }
         
-        async function updateTaskOrder(allCards) {
-            try {
-                const response = await fetch('http://localhost:1337/api/tasks/orderChange', {
-                    method: 'PUT',
-                    headers: {
-                        'Content-Type': 'application/json',
-                        'Authorization': `Bearer ${jwt}` 
-                    },
-                    body: JSON.stringify({ 
-                        cards: allCards 
-                    })
-                });
-
-                if (!response.ok) {
-                    setErreurMsg("Impossible de sauvegarder l'ordre. Veuillez rafraîchir.");
-                }
-                    
-                
-
-            
-            } catch (error) {
-                setErreurMsg("Impossible de sauvegarder l'ordre. Veuillez rafraîchir.");
-            }
-        }
 
     useEffect(() => {
 
@@ -188,6 +168,7 @@ function MainContent({columnColor,background,navHeight,setSuccesMsg,setErreurMsg
 
 
 
+
     const [numberColumn,setNumberColumn]=useState(0)
 
     async function createColumn() {
@@ -227,11 +208,68 @@ function MainContent({columnColor,background,navHeight,setSuccesMsg,setErreurMsg
     }
 
 
+    function dragHandle(e){
+        const { active, over } = e;
+        if (!over || active.id === over.id) return;
+   
+        
+        if (!over) return;
+
+        const activeType = active.data.current?.type;
+        const overType = over.data.current?.type;
+
+       
+        if (activeType === "Column" && overType === "Column") {
+            if (active.id !== over.id) {
+                orderExchange(e); 
+            }
+            return;
+        }
+
+       
+        if (activeType === "Card" && overType === "Card") {
+           orderExchangeCards(e)
+            return;
+        }
+
+    
+        if (activeType === "Column" && overType === "Card") {
+            return; 
+        }
+    
+    }
+    
+    async function updateTaskOrder(allCards) {
+                
+                try {
+                    const response = await fetch('http://localhost:1337/api/tasks/orderChange', {
+                        method: 'PUT',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'Authorization': `Bearer ${jwt}` 
+                        },
+                        body: JSON.stringify({ 
+                            cards: allCards 
+                        })
+                    });
+    
+                    if (!response.ok) {
+                        setErreurMsg("Impossible de sauvegarder l'ordre. Veuillez rafraîchir.");
+                    }
+                    else{
+                        return true
+                    }
+                        
+                    
+    
+                
+                } catch (error) {
+                    setErreurMsg("Impossible de sauvegarder l'ordre. Veuillez rafraîchir.");
+                }
+        }
 
     function orderExchange(e) {
         const { active, over } = e;
-
-    
         if (!over || active.id === over.id) return;
 
         setColumns((items) => {
@@ -253,6 +291,47 @@ function MainContent({columnColor,background,navHeight,setSuccesMsg,setErreurMsg
         });
     }
 
+async function orderExchangeCards(e) {
+    const { active, over } = e;
+    if (!over || active.id === over.id) return;
+
+ 
+    const activeColumn = columns.find(col => 
+        col.cards?.some(card => card.id === active.id)
+    );
+
+    if (!activeColumn) return;
+
+
+    const cards = [...activeColumn.cards];
+    const activeIdx = cards.findIndex(card => card.id ===active.id);
+    const overIdx = cards.findIndex(card => card.id === over.id);
+
+ 
+    if (activeIdx !== -1 && overIdx !== -1) {
+      
+        const cardsNew = arrayMove(cards, activeIdx, overIdx);
+        const updatedCards = cardsNew.map((card, i) => ({ ...card, order: i + 1 }));
+
+    
+        
+
+     
+        const nextColumns = columns.map(col => {
+            if (col.id === activeColumn.id) {
+                return { ...col, cards: updatedCards };
+            }
+            return col;
+        });
+
+
+        const resultat = await updateTaskOrder(updatedCards);
+        if(resultat){
+            setColumns(nextColumns);
+        }
+
+    }
+}
     return(
         <>
         
@@ -260,7 +339,7 @@ function MainContent({columnColor,background,navHeight,setSuccesMsg,setErreurMsg
 
         <div className="orderchange" style={["purple","maroon","black","blue","cadetblue"].includes(columnColor) ? {color:"white"}:{color:"black"}}>
             <BoardsBar navHeight={navHeight} boards={boards} setBoards={setBoards} setBoardActive={setBoardActive} boardActive={boardActive} setUpdateBoards={setUpdateBoards} updateBoards={updateBoards} setSuccesMsg={setSuccesMsg} setErreurMsg={setErreurMsg}  statusBoards={statusBoards}/>
-            <DndContext collisionDetection={closestCorners} onDragEnd={orderExchange} sensors={sensors}>
+            <DndContext collisionDetection={rectIntersection} onDragEnd={dragHandle} sensors={sensors}>
                 <ul className="ulColumns" style={{marginTop:`${navHeight + 50}px`}}>
                     
                     {columns.length == 0 && <p className="placeholderColumn">Aucune colonne créée. Cliquez sur le bouton "+" pour commencer.</p>}

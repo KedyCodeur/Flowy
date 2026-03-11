@@ -36,5 +36,14 @@ module.exports = {
           middlewares: [],
       },
     },
+    {
+      method: 'POST',
+      path: '/boards/globalCleanup',
+      handler: 'board.globalCleanup',
+      config: {
+          policies: [],
+          middlewares: [],
+      },
+    },
   ],
 };
