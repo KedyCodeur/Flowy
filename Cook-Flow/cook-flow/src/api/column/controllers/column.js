@@ -78,7 +78,7 @@ module.exports = createCoreController('api::column.column', ({ strapi }) => ({
         });
 
         if (!column) {
-        return ctx.notFound('Column pas trouvé veya yetkiniz yok');
+        return ctx.notFound('Column pas trouvé ');
         }
 
         const updatedColumn = await strapi.entityService.update('api::column.column', id, {

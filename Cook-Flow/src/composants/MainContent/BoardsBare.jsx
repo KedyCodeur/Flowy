@@ -1,4 +1,4 @@
-import React, { use, useEffect, useRef, useState } from "react";
+import  {useEffect, useRef, useState } from "react";
 import './BoardsBare.css'
 import ValidationBox from "./ValidationBox";
 function BoardsBare({navHeight , boards , setBoards,setBoardActive,boardActive,setUpdateBoards,updateBoards,setSuccesMsg,setErreurMsg,statusBoards}){

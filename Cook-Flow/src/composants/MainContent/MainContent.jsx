@@ -1,17 +1,16 @@
-import React, { useRef, useEffect , useState} from "react";
+import { useEffect , useState} from "react";
 import './MainContent.css'
 import './Columns/Columns.css'
 import BoardsBar from './BoardsBare'
 import Column from './Columns/Column'
 
-import { DndContext, closestCorners,PointerSensor,useSensor,useSensors,TouchSensor,rectIntersection} from '@dnd-kit/core';
+import { DndContext,PointerSensor,useSensor,useSensors,TouchSensor,rectIntersection} from '@dnd-kit/core';
 import { arrayMove, SortableContext, horizontalListSortingStrategy } from '@dnd-kit/sortable';
 
 function MainContent({columnColor,background,navHeight,setSuccesMsg,setErreurMsg}){
     
     const[updateBoards,setUpdateBoards]=useState(false)
     const [boards, setBoards] = useState([])
-    const[isZeroColumn,setIsZeroColumn] = useState(true)
     const jwt = !!localStorage.getItem("jwt") ?  localStorage.getItem("jwt"):sessionStorage.getItem("jwt")
     const[boardActive,setBoardActive] = useState(null)
     const[statusBoards,setStatusBoards]=useState("En Chargement...")
@@ -117,7 +116,7 @@ function MainContent({columnColor,background,navHeight,setSuccesMsg,setErreurMsg
         
         async function getColumnsCards(){
         try {
-                const response = await fetch(`http://localhost:1337/api/columns/getActiveBoardElements/${boardActive}`, {
+                const demande = await fetch(`http://localhost:1337/api/columns/getActiveBoardElements/${boardActive}`, {
                 method: "GET",
                 headers: {
                     "Content-Type": "application/json",
@@ -126,10 +125,10 @@ function MainContent({columnColor,background,navHeight,setSuccesMsg,setErreurMsg
                 });
 
              
-                const data = await response.json();
+                const data = await demande.json();
 
                 
-                if (response.ok) {
+                if (demande.ok) {
                 console.log(data)
                 const orderedColums=data.sort((a, b) => a.order - b.order);
                 
@@ -144,7 +143,7 @@ function MainContent({columnColor,background,navHeight,setSuccesMsg,setErreurMsg
 
                 
                 setColumns(orderedColums)
-                setIsZeroColumn(false)
+                
                 if(lenColumns != orderedColums.length){
                     await keepOrderSafe(orderedColums)
                     setLenColums(orderedColums.length)
@@ -168,7 +167,6 @@ function MainContent({columnColor,background,navHeight,setSuccesMsg,setErreurMsg
 
 
 
-
     const [numberColumn,setNumberColumn]=useState(0)
 
     async function createColumn() {
@@ -178,7 +176,7 @@ function MainContent({columnColor,background,navHeight,setSuccesMsg,setErreurMsg
         }
         try {
            
-            const response = await fetch("http://localhost:1337/api/columns/createUserColumn", {
+            const demande = await fetch("http://localhost:1337/api/columns/createUserColumn", {
                 method: "POST",
                 headers: {
                     "Content-Type": "application/json",
@@ -193,7 +191,7 @@ function MainContent({columnColor,background,navHeight,setSuccesMsg,setErreurMsg
                 })
             });
 
-            if (response.ok) {
+            if (demande.ok) {
 
                 setNumberColumn(numberColumn+1)
                 setUpdateColumns(!updateColumns)
@@ -242,7 +240,7 @@ function MainContent({columnColor,background,navHeight,setSuccesMsg,setErreurMsg
     async function updateTaskOrder(allCards) {
                 
                 try {
-                    const response = await fetch('http://localhost:1337/api/tasks/orderChange', {
+                    const demande = await fetch('http://localhost:1337/api/tasks/orderChange', {
                         method: 'PUT',
                         headers: {
                             'Content-Type': 'application/json',
@@ -253,7 +251,7 @@ function MainContent({columnColor,background,navHeight,setSuccesMsg,setErreurMsg
                         })
                     });
     
-                    if (!response.ok) {
+                    if (!demande.ok) {
                         setErreurMsg("Impossible de sauvegarder l'ordre. Veuillez rafraîchir.");
                     }
                     else{
@@ -311,23 +309,23 @@ async function orderExchangeCards(e) {
     if (activeIdx !== -1 && overIdx !== -1) {
       
         const cardsNew = arrayMove(cards, activeIdx, overIdx);
-        const updatedCards = cardsNew.map((card, i) => ({ ...card, order: i + 1 }));
+        const orderedCards = cardsNew.map((card, i) => ({ ...card, order: i + 1 }));
 
     
         
 
      
-        const nextColumns = columns.map(col => {
+        const columnsNew = columns.map(col => {
             if (col.id === activeColumn.id) {
-                return { ...col, cards: updatedCards };
+                return { ...col, cards: orderedCards };
             }
             return col;
         });
 
 
-        const resultat = await updateTaskOrder(updatedCards);
+        const resultat = await updateTaskOrder(orderedCards);
         if(resultat){
-            setColumns(nextColumns);
+            setColumns(columnsNew);
         }
 
     }

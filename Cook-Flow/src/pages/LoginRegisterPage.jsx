@@ -197,7 +197,7 @@ function LoginRegisterPage({isLoggedIn,setIsLoggedIn,setSuccesMsg,setErreurMsg})
                 <div className="login-page-choix">
                     <label htmlFor="show" ><input type="checkbox" name="show" id="show"  checked={passwordShow} onChange={()=>{setPasswordShow(!passwordShow)}}  />Afficher le mot de passe</label>
                 </div>
-                <button className="login-page-login" onClick={()=>{handleRegister}}>S’inscrire</button>
+                <button className="login-page-login" onClick={()=>{handleRegister()}}>S’inscrire</button>
                 <p>Vous avez un compte ?  <span className="login-page-redirect" onClick={()=>{setPageLogin(!pageLogin)}}>Connexion</span></p>
             </div>
         </>

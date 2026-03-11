@@ -1,4 +1,4 @@
-import React, { useRef, useEffect, useReducer, useState, forwardRef } from "react"
+import  { useRef, useEffect, useState } from "react"
 import './Header.css'
 import HeaderSide from "./HeaderSide";
 function Header({setUpdate,update,setErreurMsg,setSuccesMsg,setColumnColor,setBackground,setIsLoggedIn,setNavHeight}){
@@ -11,8 +11,27 @@ function Header({setUpdate,update,setErreurMsg,setSuccesMsg,setColumnColor,setBa
     
 
 
-            // Get Username
-    async function getUsername(jwt) {
+
+        const headerRef = useRef(null)
+        useEffect(
+            ()=>{
+                
+                function getHeight(){
+                    const bareHeight = headerRef.current.offsetHeight;
+                    setNavHeight(bareHeight)
+            
+                    
+                };
+                getHeight();
+                window.addEventListener("resize",getHeight)
+                
+                return()=>{
+                    window.removeEventListener("resize",getHeight)
+                };
+            },
+        [])
+
+    async function getCustomInfos(){
         try{
             const demande = await fetch(
             "http://localhost:1337/api/users/me?fields=username",
@@ -41,30 +60,6 @@ function Header({setUpdate,update,setErreurMsg,setSuccesMsg,setColumnColor,setBa
                 setUserId("N/A")
                 setErreurMsg("Impossible de charger les informations du profil.")
         }
-        
-        }
-
-        const headerRef = useRef(null)
-        useEffect(
-            ()=>{
-                
-                function getHeight(){
-                    const bareHeight = headerRef.current.offsetHeight;
-                    setNavHeight(bareHeight)
-            
-                    
-                };
-                getHeight();
-                window.addEventListener("resize",getHeight)
-                
-                return()=>{
-                    window.removeEventListener("resize",getHeight)
-                };
-            },
-        [])
-
-    async function getCustomInfos(){
-        
         try{
             const demande = await fetch('http://localhost:1337/api/users/me', {
             headers: {
@@ -101,7 +96,7 @@ function Header({setUpdate,update,setErreurMsg,setSuccesMsg,setColumnColor,setBa
 
     useEffect(()=>{
         getCustomInfos()
-        getUsername(jwt) 
+        
     },[update])
 
     return(

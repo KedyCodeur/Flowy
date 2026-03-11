@@ -34,6 +34,7 @@
 
 
 .cardsContainer li {
+    position: relative;
     background-color: white;
     color: #333 !important;
     
@@ -63,7 +64,7 @@
     align-items: center;
 }
 .taskNameText{
-    max-width: 100%;
+    max-width: 80%;
     word-wrap: break-word;
     white-space: normal;
 }
@@ -82,6 +83,9 @@
 
 .cardDeleteButton{
     margin-left:10px;
-    z-index: 999;
+    z-index: 995;
     cursor: pointer;
+    position: absolute;
+    top: 10px;
+    right: 10px;
 }

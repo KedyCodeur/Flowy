@@ -73,7 +73,7 @@ async changeBoardName(ctx) {
     });
 
     if (!board) {
-      return ctx.notFound('Tableau pas trouvé veya yetkiniz yok');
+      return ctx.notFound('Tableau pas trouvé ');
     }
 
     const updatedBoard = await strapi.entityService.update('api::board.board', id, {
@@ -92,7 +92,7 @@ async changeBoardName(ctx) {
 
 async globalCleanup(ctx) {
     try {
-      const homelessColumns = await strapi.db.query('api::column.column').deleteMany({ // deleteMany daha güvenlidir
+      const homelessColumns = await strapi.db.query('api::column.column').deleteMany({ 
         where: {
           board: { id: { $null: true } }
         }
@@ -105,12 +105,12 @@ async globalCleanup(ctx) {
       });
 
       return { 
-        message: "Temizlik tamamlandı", 
+        message: "CleanUp Succés", 
         columnsRemoved: homelessColumns.count,
         tasksRemoved: homelessTasks.count 
       };
     } catch (err) {
-      return ctx.badRequest("Temizlik yapılamadı", { error: err });
+      return ctx.badRequest(" le cleanup a échoué", { error: err });
     }
   },
 
