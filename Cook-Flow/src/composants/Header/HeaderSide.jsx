@@ -1,4 +1,4 @@
-import { forwardRef, useState } from "react";
+import { forwardRef, useEffect, useState } from "react";
 
 function HeaderSide({username,setUpdate,jwt,setErreurMsg,profile,userId,setClicked,setSuccesMsg,setIsLoggedIn,update},ref){
 
@@ -9,7 +9,17 @@ function HeaderSide({username,setUpdate,jwt,setErreurMsg,profile,userId,setClick
         if(characters.some(char => board.includes(char)))return false;
         return true;
     }
-  
+    
+    const[mode,setMode]=useState(localStorage.getItem("mode")||"dark")
+    
+    useEffect(()=>{
+        if(mode=="light"){
+            document.body.classList.add("light")
+        }else{
+            document.body.classList.remove("light")
+        }
+        console.log(mode)
+    },[mode])
 
     const [user,setUser]=useState("")
     const [photoProfile,setPhotoProfile]=useState(null)
@@ -101,19 +111,26 @@ function HeaderSide({username,setUpdate,jwt,setErreurMsg,profile,userId,setClick
 
     function border(element,type){
         if(type=="photo"){
-            return {border: photoProfile === element ? "7px solid darkred" : "2px solid white"}
+            return {border: photoProfile === element ? "7px solid darkred" : (mode =="light" ? "2px solid black" : "2px solid white") }
         }
         else if(type=="color"){
-            return {border: color === element ? "7px solid darkred" : "2px solid white"}
+            return {border: color === element ? "7px solid darkred" : (mode =="light" ? "2px solid black" : "2px solid white") }
         }
         else{
-            return {border: bg === element ? "7px solid darkred" : "2px solid white"}
+            return {border: bg === element ? "7px solid darkred" : (mode =="light" ? "2px solid black" : "2px solid white") }
         }
         
     }
 
     return(
        <div className="Header-headerSide" ref={ref}>
+            <span className="themeChange">{mode == "dark" ? <span onClick={()=>{
+                localStorage.setItem("mode","light")
+                setMode(localStorage.getItem("mode"))
+            } }>🌙</span>:<span onClick={()=>{
+                localStorage.setItem("mode","dark")
+                setMode(localStorage.getItem("mode"))
+            }}>☀️</span>}</span>
             <div className="Header-userinfos">
                 <img className="Header-bigPhoto" src={profile} alt="Photo de profil" />
                 <p>{username}</p>

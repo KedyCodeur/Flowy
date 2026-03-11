@@ -113,6 +113,7 @@ function Columns({columnColor,setSuccesMsg,setErreurMsg,title,columnId,setUpdate
                     setUpdateColumns(!updateColumns);
                     setSuccesMsg("Colonne supprimée avec succès.");
                     cleanGlobaly()
+                    setColumnDelete(null)
                 }
                 else{
                     setErreurMsg("Suppression échouée. Veuillez rafraîchir la page.");
@@ -216,6 +217,7 @@ function Columns({columnColor,setSuccesMsg,setErreurMsg,title,columnId,setUpdate
                     setUpdateColumns(!updateColumns);
                     setSuccesMsg("Carte supprimée avec succès.");
                     cleanGlobaly()
+                    setCardDelete(null)
                 }
                 else{
                     setErreurMsg("Suppression échouée. Veuillez rafraîchir la page.");
@@ -243,7 +245,7 @@ function Columns({columnColor,setSuccesMsg,setErreurMsg,title,columnId,setUpdate
             {...listeners}>
                     <div className="columnTitle"> 
                         { isClicked && <ul className="columnOptionsContainer">
-                                <li>Liste des actions <span className="columnDel"  onClick={()=>{setIsClicked(false)
+                                <li>Liste des actions <span className="columnDel"  onClick={(e)=>{setIsClicked(false)
                                     e.stopPropagation()
                                     setInputValue("")
                                     setIsInputVisible(false)
@@ -279,7 +281,7 @@ function Columns({columnColor,setSuccesMsg,setErreurMsg,title,columnId,setUpdate
                                 <SortableContext items={cards} strategy={verticalListSortingStrategy}>
                                     {cards.length !== 0 ? cards.map((card,i) => {return(<Card  key={i} setInfoWanted={setInfoWanted}   card={card} setCardActiveId={setCardActiveId}  setValidationTextCard={setValidationTextCard} setAskForValidationCard={setAskForValidationCard} setCardDelete={setCardDelete} cardDelete={cardDelete} />)}) : <p>Aucune carte, veuillez en ajouter une.</p> }
                                 </SortableContext>
-                                
+            
                             <li className="carteAdd" onClick={()=>{createCarte(columnId)}}>➕ Ajouter une carte</li>
                         </ul>
                 </div>        

@@ -4,7 +4,7 @@ import './Columns/Columns.css'
 import BoardsBar from './BoardsBare'
 import Column from './Columns/Column'
 
-import { DndContext,PointerSensor,useSensor,useSensors,TouchSensor,rectIntersection} from '@dnd-kit/core';
+import { DndContext,PointerSensor,useSensor,useSensors,TouchSensor,pointerWithin} from '@dnd-kit/core';
 import { arrayMove, SortableContext, horizontalListSortingStrategy } from '@dnd-kit/sortable';
 
 function MainContent({columnColor,background,navHeight,setSuccesMsg,setErreurMsg}){
@@ -24,7 +24,7 @@ function MainContent({columnColor,background,navHeight,setSuccesMsg,setErreurMsg
 
     const sensors = useSensors(
         useSensor(PointerSensor, {
-            activationConstraint: { distance: 3 } 
+            activationConstraint: { distance: 8 } 
         }),
         useSensor(TouchSensor, {
             activationConstraint: {
@@ -337,7 +337,7 @@ async function orderExchangeCards(e) {
 
         <div className="orderchange" style={["purple","maroon","black","blue","cadetblue"].includes(columnColor) ? {color:"white"}:{color:"black"}}>
             <BoardsBar navHeight={navHeight} boards={boards} setBoards={setBoards} setBoardActive={setBoardActive} boardActive={boardActive} setUpdateBoards={setUpdateBoards} updateBoards={updateBoards} setSuccesMsg={setSuccesMsg} setErreurMsg={setErreurMsg}  statusBoards={statusBoards}/>
-            <DndContext collisionDetection={rectIntersection} onDragEnd={dragHandle} sensors={sensors}>
+            <DndContext collisionDetection={pointerWithin} onDragEnd={dragHandle} sensors={sensors}>
                 <ul className="ulColumns" style={{marginTop:`${navHeight + 50}px`}}>
                     
                     {columns.length == 0 && <p className="placeholderColumn">Aucune colonne créée. Cliquez sur le bouton "+" pour commencer.</p>}
