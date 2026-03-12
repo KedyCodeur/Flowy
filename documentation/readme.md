@@ -12,11 +12,6 @@
    - Taper `npm install`
    - Taper `npm run dev`
 
-## 🔑 Accès Admin Strapi
-- **URL :** http://localhost:1337/admin
-- **Email :** cemsahozdemirel791@gmail.com 
-- **Password :**  Kedyadam2621*
-
 
 > **Important**
 > Pour faciliter le contrôle du projet, j'ai volontairement laissé les éléments suivants :
