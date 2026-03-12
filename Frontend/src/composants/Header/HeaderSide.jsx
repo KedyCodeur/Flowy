@@ -153,7 +153,7 @@ function HeaderSide({username,setUpdate,jwt,setErreurMsg,profile,userId,setClick
             </div>
 
             <div className="Header-colorBigContainer">
-                <p>Couleur du carte</p>
+                <p>Couleur des Colonnes</p>
                 <div className="Header-colors">
                     <div className="Header-buble b1" style={border("violet","color")} onClick={()=>setColor("violet")} ></div>
                     <div className="Header-buble b2" style={border("palevioletred","color")} onClick={()=>setColor("palevioletred")} ></div>
