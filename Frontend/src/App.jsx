@@ -70,7 +70,7 @@ function App() {
           
 
       </> :
-      <LoginRegisterPage isLoggedIn={isLoggedIn} setIsLoggedIn={setIsLoggedIn} setErreurMsg={setErreurMsg} setSuccesMsg={setSuccesMsg}   />
+      <LoginRegisterPage  setIsLoggedIn={setIsLoggedIn} setErreurMsg={setErreurMsg} setSuccesMsg={setSuccesMsg}   />
 }
     </>
   );

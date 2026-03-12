@@ -90,8 +90,8 @@ function Columns({columnColor,setSuccesMsg,setErreurMsg,title,columnId,setUpdate
                 
                 setErreurMsg("Erreur lors de la création");
             }
-        } catch  {
-            
+        } catch(err) {
+            console.log(err)
             setErreurMsg("Erreur lors de la création");
         }
     }
@@ -117,8 +117,9 @@ function Columns({columnColor,setSuccesMsg,setErreurMsg,title,columnId,setUpdate
                 else{
                     setErreurMsg("Suppression échouée. Veuillez rafraîchir la page.");
                 }
-            }catch{
+            }catch(err){
                 setErreurMsg("Suppression échouée. Veuillez rafraîchir la page.");
+                console.log(err)
             }
         }
 
@@ -152,8 +153,9 @@ function Columns({columnColor,setSuccesMsg,setErreurMsg,title,columnId,setUpdate
             }else{
                 setErreurMsg("La modification a échoué. Veuillez rafraîchir la page.");
             }
-        } catch (error) {
+        } catch (err) {
             setErreurMsg("La modification a échoué. Veuillez rafraîchir la page.");
+            console.log(err)
         }
     }
 
@@ -184,8 +186,9 @@ function Columns({columnColor,setSuccesMsg,setErreurMsg,title,columnId,setUpdate
                     
     
                 
-                } catch (error) {
+                } catch (err) {
                     setErreurMsg("Impossible de sauvegarder l'ordre. Veuillez rafraîchir.");
+                    console.log(err)
                 }
         }
 
@@ -193,8 +196,8 @@ function Columns({columnColor,setSuccesMsg,setErreurMsg,title,columnId,setUpdate
          const allCards = cards.map((card, i) => ({...card,order: i + 1}));
          try{
             updateTaskOrder(allCards)
-         }catch{
-
+         }catch(err){
+            console.log(err)
          } // on mets rien parce que si jamais il echoue l'utilisateur peut pas savoir et pas besoin de confondre sa tete non plus en tout cas meme s'il marche juste une fois il va regler tout les problémes
      },[updateColumns])
 
@@ -223,6 +226,7 @@ function Columns({columnColor,setSuccesMsg,setErreurMsg,title,columnId,setUpdate
                 }
             }catch(err){
                 setErreurMsg("Suppression échouée. Veuillez rafraîchir la page.");
+                console.log(err)
             }
         }
 

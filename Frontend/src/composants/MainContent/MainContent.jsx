@@ -67,9 +67,10 @@ function MainContent({columnColor,background,navHeight,setSuccesMsg,setErreurMsg
                    setStatusBoards("Veuillez rafraîchir la page.")
                 }
 
-                }catch{
+                }catch(err){
                     setErreurMsg("Erreur de chargement. Veuillez rafraîchir la page.");
                     setStatusBoards("Veuillez rafraîchir la page.")
+                    console.log(err)
                 }
 
                
@@ -104,8 +105,9 @@ function MainContent({columnColor,background,navHeight,setSuccesMsg,setErreurMsg
                 }else{
                     setErreurMsg("La mise à jour de l'ordre a échoué. Veuillez rafraîchir la page.");
                 }
-            } catch (error) {
+            } catch (err) {
                 setErreurMsg("La mise à jour de l'ordre a échoué. Veuillez rafraîchir la page.");
+                console.log(err)
             }
         }
         
@@ -198,9 +200,10 @@ function MainContent({columnColor,background,navHeight,setSuccesMsg,setErreurMsg
             } else {
                 setErreurMsg("Création échouée. Veuillez rafraîchir la page.");
             }
-        } catch  {     
+        } catch(err) {     
 
             setErreurMsg("Création échouée. Veuillez rafraîchir la page.");
+            console.log(err)
 
         }
     }
@@ -261,8 +264,9 @@ function MainContent({columnColor,background,navHeight,setSuccesMsg,setErreurMsg
                     
     
                 
-                } catch (error) {
+                } catch (err) {
                     setErreurMsg("Impossible de sauvegarder l'ordre. Veuillez rafraîchir.");
+                    console.log(err)
                 }
         }
 

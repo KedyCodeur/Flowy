@@ -1,4 +1,4 @@
-import React, { useRef, useEffect , useState} from "react";
+import {  useState} from "react";
 
 import './CardInfo.css'
 
@@ -34,6 +34,8 @@ function CardInfo({card,setInfoWanted,setErreurMsg,setSuccesMsg,setUpdateColumns
         let changeDate=false
         let changeDescription=false
         let changeStatue=false
+
+        let DateValue = ""
         if(cartName.trim() !== "" && cartName !== card.taskName){
             changeName = true
         }
@@ -42,6 +44,10 @@ function CardInfo({card,setInfoWanted,setErreurMsg,setSuccesMsg,setUpdateColumns
         
         if(date.trim() !== "" && date !== card?.date){
             changeDate = true
+            DateValue=date
+        }
+        if(date == "Aucune date précise"){
+            DateValue=null
         }
         
         if(description.trim() !== "" && description !== card?.description){
@@ -58,7 +64,7 @@ function CardInfo({card,setInfoWanted,setErreurMsg,setSuccesMsg,setUpdateColumns
         }
 
         if(changeDate){
-            infos = {...infos,date:date}
+            infos = {...infos,date:DateValue}
         }
         if(changeDescription){
              infos = {...infos,description:description}
@@ -135,6 +141,7 @@ function CardInfo({card,setInfoWanted,setErreurMsg,setSuccesMsg,setUpdateColumns
                         <span className="cardsContainerLittle">
                             <p >{date || card.date ? (date || card.date) : "Aucune date précise"}</p>
                             <button className="modifyButton"  onClick={()=>{setIsModifyDate(!isModifyDate)}}>Modifier</button>
+                            <span onClick={()=>{setDate("Aucune date précise")}}>🗑️</span>
                         </span> {isModifyDate &&  <label htmlFor="inputDateChanger" > <input className="inputDateChanger" type="date"  value={date} 
                                 onChange={e=>{
                                                 if( e.target.value.length <=200){

@@ -1,5 +1,4 @@
 
-import { forwardRef, useState } from 'react';
 import './ValidationBox.css'
 function ValidationBox({validationText,setTriggerBoardDel,triggerBoardDel,setAskForValidation,setBoardDelete,type,triggerColumnDel,setTriggerColumnDel,setColumnDelete,setAskForValidationCard,triggerCardDel,setTriggerCardDel,setCardDelete}){
     

@@ -55,10 +55,11 @@ function Header({setUpdate,update,setErreurMsg,setSuccesMsg,setColumnColor,setBa
             }
 
 
-        }catch{
+        }catch(err){
                 setUsername("N/A")
                 setUserId("N/A")
                 setErreurMsg("Impossible de charger les informations du profil.")
+                console.log(err)
         }
         try{
             const demande = await fetch('http://localhost:1337/api/users/me', {
@@ -81,8 +82,9 @@ function Header({setUpdate,update,setErreurMsg,setSuccesMsg,setColumnColor,setBa
                 setErreurMsg("Impossible de récupérer les paramétres");
             }
         }
-        catch{
+        catch(err){
             setErreurMsg("Impossible de récupérer les paramétres");
+            console.log(err)
         }
     }
 

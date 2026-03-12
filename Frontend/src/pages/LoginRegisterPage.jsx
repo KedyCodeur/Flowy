@@ -1,6 +1,6 @@
-import React, { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import'./Login.css';
-function LoginRegisterPage({isLoggedIn,setIsLoggedIn,setSuccesMsg,setErreurMsg}){
+function LoginRegisterPage({setIsLoggedIn,setSuccesMsg,setErreurMsg}){
     const [passwordShow,setPasswordShow]=useState(false)
     const [mail,setMail]=useState("")
     const [password,setPassword]=useState("")

@@ -45,8 +45,9 @@ function BoardsBare({navHeight , boards , setBoards,setBoardActive,boardActive,s
             });
             
             if (demande.ok){
-                setBoards([...boards, {id: Date.now(), boardName: `Nouveau Tableau ${numberBoard == 0 ? "" : numberBoard}`}])
-                setNumberBoard(numberBoard+1)  
+                setBoards([...boards, {boardName: `Nouveau Tableau ${numberBoard == 0 ? "" : numberBoard}`}])
+                setNumberBoard(numberBoard+1)
+                setUpdateBoards(!updateBoards)
                 }
             else{
                 setErreurMsg("Impossible de créer le tableau. Réessayez.");

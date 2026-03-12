@@ -88,7 +88,7 @@ async deleteUserCard(ctx) {
 
         if (!user) return ctx.unauthorized('Token Inconnu');
 
-        // Verify ownership
+     
         const card = await strapi.db.query('api::task.task').findOne({
             where: { id: id, user: { id: user.id } } 
         });
@@ -99,7 +99,7 @@ async deleteUserCard(ctx) {
 
         await strapi.entityService.delete('api::task.task', id);
         
-        // Explicitly return a success body
+       
         ctx.status = 200;
         return (ctx.body = { message: "Suppression réussie", id });
         

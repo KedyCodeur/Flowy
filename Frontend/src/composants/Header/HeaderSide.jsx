@@ -100,10 +100,11 @@ function HeaderSide({username,setUpdate,jwt,setErreurMsg,profile,userId,setClick
         setSuccesMsg("Les Modifications sont appliquées")
         setUpdate(u => !u)
         }
-        catch{
+        catch(err){
 
             setErreurMsg( "Erreur lors de la mise à jour")
             saveCancel()
+            console.log(err)
         }
         saveCancel("apply")
     }
